@@ -1,0 +1,218 @@
+{
+  "id": "messenger_app_hld_8771acd1-39e5-48e3-bc79-f1f60ba499ab",
+  "topic": "Messenger App",
+  "diagramType": "HLD",
+  "architecture": {
+    "components": [
+      {
+        "name": "Client Application",
+        "type": "client",
+        "description": "User-facing application for sending and receiving messages, available on mobile and web platforms.",
+        "technology": "React Native, Swift, Kotlin, JavaScript"
+      },
+      {
+        "name": "Load Balancer",
+        "type": "loadbalancer",
+        "description": "Distributes incoming client requests across multiple API servers to ensure high availability and scalability.",
+        "technology": "AWS Elastic Load Balancer, NGINX"
+      },
+      {
+        "name": "Chat Server",
+        "type": "server",
+        "description": "Handles WebSocket connections for real-time messaging and routes messages between users.",
+        "technology": "Node.js, WebSocket"
+      },
+      {
+        "name": "Message Queue",
+        "type": "queue",
+        "description": "Facilitates communication between distributed API servers by publishing and subscribing to messages.",
+        "technology": "Kafka, RabbitMQ"
+      },
+      {
+        "name": "Message Service",
+        "type": "service",
+        "description": "Processes incoming messages, assigns unique IDs, and routes them to the appropriate recipients.",
+        "technology": "Java, Spring Boot"
+      },
+      {
+        "name": "Database",
+        "type": "database",
+        "description": "Stores user information, chat history, and conversation metadata with support for sharding and replication.",
+        "technology": "Cassandra, HBase"
+      },
+      {
+        "name": "Cache Layer",
+        "type": "cache",
+        "description": "Caches frequently accessed data such as recent messages and user presence to reduce database load.",
+        "technology": "Redis, Memcached"
+      },
+      {
+        "name": "Presence Service",
+        "type": "service",
+        "description": "Tracks user online/offline status and notifies friends of status changes.",
+        "technology": "Go, Redis"
+      },
+      {
+        "name": "Notification Service",
+        "type": "service",
+        "description": "Sends push notifications to users about new messages or updates when they are offline.",
+        "technology": "Firebase Cloud Messaging (FCM), Apple Push Notification Service (APNS)"
+      },
+      {
+        "name": "Media Storage",
+        "type": "service",
+        "description": "Stores and serves media files such as images and videos uploaded by users.",
+        "technology": "Amazon S3, CloudFront (CDN)"
+      },
+      {
+        "name": "Sequencing Service",
+        "type": "service",
+        "description": "Generates unique IDs for messages to ensure proper ordering in conversations.",
+        "technology": "Java, Kafka"
+      },
+      {
+        "name": "Service Discovery",
+        "type": "service",
+        "description": "Provides clients with a list of available chat servers to connect to, ensuring load balancing and fault tolerance.",
+        "technology": "Consul, Eureka"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "Client Application",
+        "to": "Load Balancer",
+        "type": "connects",
+        "description": "Clients connect to the load balancer to route their requests to the appropriate API servers.",
+        "protocol": "HTTP, WebSocket"
+      },
+      {
+        "from": "Load Balancer",
+        "to": "Chat Server",
+        "type": "connects",
+        "description": "Routes client requests to the appropriate chat server.",
+        "protocol": "TCP"
+      },
+      {
+        "from": "Chat Server",
+        "to": "Message Queue",
+        "type": "publishes",
+        "description": "Chat servers publish messages to the message queue for processing and delivery.",
+        "protocol": "Kafka Protocol"
+      },
+      {
+        "from": "Message Queue",
+        "to": "Message Service",
+        "type": "subscribes",
+        "description": "Message service subscribes to the message queue to process and route messages.",
+        "protocol": "Kafka Protocol"
+      },
+      {
+        "from": "Message Service",
+        "to": "Database",
+        "type": "stores",
+        "description": "Stores processed messages and conversation metadata in the database.",
+        "protocol": "CQL (Cassandra Query Language)"
+      },
+      {
+        "from": "Message Service",
+        "to": "Cache Layer",
+        "type": "updates",
+        "description": "Updates the cache with frequently accessed data such as recent messages.",
+        "protocol": "Redis Protocol"
+      },
+      {
+        "from": "Presence Service",
+        "to": "Cache Layer",
+        "type": "updates",
+        "description": "Updates the cache with user presence information.",
+        "protocol": "Redis Protocol"
+      },
+      {
+        "from": "Message Service",
+        "to": "Notification Service",
+        "type": "calls",
+        "description": "Triggers notifications for offline users about new messages.",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "Client Application",
+        "to": "Media Storage",
+        "type": "uploads",
+        "description": "Uploads media files such as images and videos to the storage service.",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "Media Storage",
+        "to": "Cache Layer",
+        "type": "updates",
+        "description": "Caches media URLs for faster retrieval.",
+        "protocol": "Redis Protocol"
+      },
+      {
+        "from": "Client Application",
+        "to": "Service Discovery",
+        "type": "retrieves",
+        "description": "Retrieves available chat server information for connection.",
+        "protocol": "HTTP"
+      }
+    ],
+    "data_flows": [
+      {
+        "flow_name": "User sends message",
+        "steps": [
+          "Step 1: User sends a message via the client application.",
+          "Step 2: The message is routed through the load balancer to the chat server.",
+          "Step 3: The chat server publishes the message to the message queue.",
+          "Step 4: The message service processes the message and assigns a unique ID.",
+          "Step 5: The message is stored in the database and cached in the cache layer.",
+          "Step 6: The message is routed to the recipient's chat server.",
+          "Step 7: If the recipient is online, the message is delivered via WebSocket.",
+          "Step 8: If the recipient is offline, a push notification is sent."
+        ]
+      }
+    ],
+    "key_features": [
+      "Real-time messaging with low latency",
+      "Group chat support (up to 100 users)",
+      "Online/offline presence tracking",
+      "Media uploads and storage",
+      "Push notifications for offline users"
+    ],
+    "scalability_considerations": [
+      "Use of WebSocket connections for efficient real-time communication.",
+      "Horizontal scaling of chat servers to handle millions of concurrent users.",
+      "Sharding and replication in the database to support high availability and large data volumes."
+    ],
+    "technologies": [
+      "WebSocket",
+      "Kafka",
+      "Cassandra",
+      "Redis",
+      "Amazon S3",
+      "Firebase Cloud Messaging"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Designing Facebook Messenger | System Design Interview - GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/system-design/desiging-facebook-messenger-system-design-interview/"
+    },
+    {
+      "title": "ByteByteGo | Designing a Chat Application",
+      "url": "https://bytebytego.com/guides/how-do-we-design-a-chat-application-like-whatsapp-facebook-messenger-or-discord/"
+    },
+    {
+      "title": "ByteByteGo | Technical Interview Prep",
+      "url": "https://bytebytego.com/courses/system-design-interview/design-a-chat-system"
+    }
+  ],
+  "timestamp": "2026-01-03T09:25:24.586579",
+  "createdAt": "2026-01-03T09:25:24.586579",
+  "status": "extracted",
+  "version": 1,
+  "_rid": "0R85AND+p68CAAAAAAAAAA==",
+  "_self": "dbs/0R85AA==/colls/0R85AND+p68=/docs/0R85AND+p68CAAAAAAAAAA==/",
+  "_etag": "\"9100c8f4-0000-2000-0000-6958e0850000\"",
+  "_attachments": "attachments/",
+  "_ts": 1767432325
+}
