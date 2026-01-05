@@ -1,6 +1,0 @@
-bs4
-beautifulsoup4
-playwright
-openai
-azure-cosmos
-dotenv

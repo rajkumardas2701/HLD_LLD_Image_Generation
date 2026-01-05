@@ -1,0 +1,15 @@
+{
+    "azureFunctions.deploySubpath": "backend",
+    "azureFunctions.scmDoBuildDuringDeployment": true,
+    "azureFunctions.pythonVenv": ".venv",
+    "azureFunctions.projectLanguage": "Python",
+    "azureFunctions.projectRuntime": "~4",
+    "debug.internalConsoleOptions": "neverOpen",
+    "azureFunctions.projectLanguageModel": 2,
+    "appService.zipIgnorePattern": [
+        "node_modules{,/**}",
+        ".vscode{,/**}"
+    ],
+    "appService.defaultWebAppToDeploy": "/subscriptions/e6127a12-816b-4eac-be42-d017ddfe7f1f/resourceGroups/hld_llg_image_generation_rg/providers/Microsoft.Web/sites/hld-lld-architecture-generation",
+    "appService.deploySubpath": "hld-lld-image-generator"
+}
